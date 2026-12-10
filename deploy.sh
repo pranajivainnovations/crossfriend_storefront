@@ -265,6 +265,12 @@ ssh -i "$SSH_KEY" "$REMOTE_HOST" "test -f ${REMOTE_DIR}/docker-compose.yml" || {
 scp -i "$SSH_KEY" "$TARBALL" "${REMOTE_HOST}:${REMOTE_DIR}/"
 
 echo "==> [6/7] Loading image on the server..."
+# Keep the image being replaced as :rollback before `docker load` takes :latest away from it.
+# Without this the old image is left untagged and the dangling-only prune above deletes it on the
+# next deploy — which is how the 8 Dec 2026 redeploy left crossfriend.in with no image to go back
+# to. One moving :rollback tag means exactly one previous image is kept (~280 MB). To roll back:
+#   ssh ... "docker tag ${IMAGE_NAME}:rollback ${IMAGE_NAME}:latest && cd ${REMOTE_DIR} && docker compose up -d --no-deps ${SERVICE_NAME}"
+ssh -i "$SSH_KEY" "$REMOTE_HOST" "docker image inspect ${IMAGE_NAME}:latest >/dev/null 2>&1 && docker tag ${IMAGE_NAME}:latest ${IMAGE_NAME}:rollback && echo '    previous image kept as ${IMAGE_NAME}:rollback' || echo '    no previous image to keep'"
 ssh -i "$SSH_KEY" "$REMOTE_HOST" "cd ${REMOTE_DIR} && docker load -i ${TARBALL}"
 
 echo "==> [7/7] Restarting ${SERVICE_NAME}..."
