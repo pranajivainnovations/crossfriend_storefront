@@ -10,6 +10,9 @@ import CreditPanel from "@modules/cart/order-cart/credit-panel"
 import MobileOtpAuth from "@modules/common/components/mobile-otp-auth"
 import { usePincodeAutofill } from "../hooks/use-pincode-autofill"
 import { confirmPayment, placeAndPay } from "../order-actions"
+import MarketingConsent from "@modules/account/components/marketing-consent"
+import type { ConsentChoice } from "@modules/account/consent-actions"
+import { attributionNow } from "@lib/analytics/attribution"
 
 /**
  * Checkout, in one screen.
@@ -70,6 +73,7 @@ export default function OrderCheckout({
   })
 
   const [busy, setBusy] = useState(false)
+  const [consent, setConsent] = useState<ConsentChoice[]>([])
   const [error, setError] = useState<string | null>(null)
   const [missing, setMissing] = useState<string[]>([])
   const [pending, setPending] = useState<{ displayId?: number; message: string } | null>(null)
@@ -119,7 +123,11 @@ export default function OrderCheckout({
     setMissing([])
     setBusy(true)
 
-    const placed = await placeAndPay(address as unknown as Record<string, unknown>)
+    /* Optional extras: the visit's source (only with analytics consent) and any permission ticked. */
+    const placed = await placeAndPay(address as unknown as Record<string, unknown>, {
+      attribution: attributionNow(),
+      consent: consent.length ? consent : undefined,
+    })
 
     if (!placed.ok || !placed.payment || !placed.order) {
       setError(placed.error ?? "Could not place your order. Please try again.")
@@ -285,6 +293,9 @@ export default function OrderCheckout({
 
           {signedIn ? (
             <>
+              <div className="mt-5">
+                <MarketingConsent onChange={setConsent} />
+              </div>
               <button
                 type="button"
                 onClick={pay}

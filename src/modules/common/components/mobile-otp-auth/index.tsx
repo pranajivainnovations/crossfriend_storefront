@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react"
 import { AnimatePresence, motion } from "framer-motion"
 import { useRouter } from "next/navigation"
+import { attributionNow } from "@lib/analytics/attribution"
 
 type Step = "mobile" | "otp" | "success"
 
@@ -101,7 +102,7 @@ export default function MobileOtpAuth({
       const res = await fetch("/api/auth/otp/verify", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ mobile, otp }),
+        body: JSON.stringify({ mobile, otp, attribution: attributionNow() }),
       })
       const data = await res.json()
       if (!res.ok) {

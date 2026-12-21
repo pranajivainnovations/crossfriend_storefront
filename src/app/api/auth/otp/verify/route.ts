@@ -30,7 +30,7 @@ const FLOW = "ai_studio_login"
  */
 export async function POST(req: NextRequest) {
   const body = await req.json().catch(() => ({}))
-  const { mobile, otp } = body as { mobile?: string; otp?: string }
+  const { mobile, otp, attribution } = body as { mobile?: string; otp?: string; attribution?: unknown }
 
   if (!mobile || !otp) {
     return NextResponse.json({ error: "Mobile and OTP are required" }, { status: 400 })
@@ -64,6 +64,9 @@ export async function POST(req: NextRequest) {
         otp,
         flow: FLOW,
         pincode: cookies().get("cf_pincode")?.value ?? null,
+        /* The visit's source (lib/analytics/attribution.ts), only with analytics consent; validated by
+           the backend and never part of whether the sign-in succeeds. */
+        attribution: attribution && typeof attribution === "object" && JSON.stringify(attribution).length < 8000 ? attribution : undefined,
       }),
       cache: "no-store",
     })

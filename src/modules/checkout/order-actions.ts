@@ -38,13 +38,14 @@ export interface PlaceResult {
   }
 }
 
-export async function placeAndPay(address: Record<string, unknown>): Promise<PlaceResult> {
+/** `extra`: the visit's source (only with analytics consent) and any marketing permission ticked. Both optional. */
+export async function placeAndPay(address: Record<string, unknown>, extra: { attribution?: unknown; consent?: unknown } = {}): Promise<PlaceResult> {
   const cartId = cookies().get(CART_COOKIE)?.value
   if (!cartId) {
     return { ok: false, error: "Your cart has expired. Please start again.", code: "no_cart" }
   }
 
-  const result = await placeOrderAndPay({ cartId, address })
+  const result = await placeOrderAndPay({ cartId, address, attribution: extra.attribution, consent: extra.consent })
   if (!result.ok) return { ok: false, error: result.error, code: result.code }
 
   /**

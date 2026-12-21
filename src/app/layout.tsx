@@ -4,6 +4,7 @@ import { Suspense } from "react"
 import "styles/globals.css"
 
 import AnalyticsScripts from "@modules/analytics/components/analytics-scripts"
+import AttributionCapture from "@modules/analytics/components/attribution-capture"
 import CookieBanner from "@modules/analytics/components/cookie-banner"
 import PageViewTracker from "@modules/analytics/components/page-view-tracker"
 
@@ -229,6 +230,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
         </Suspense>
 
         <CookieBanner />
+        <AttributionCapture />
       </body>
     </html>
   )

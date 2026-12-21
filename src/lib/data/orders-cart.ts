@@ -177,6 +177,8 @@ export async function setOrderCartCredit(input: {
 export async function placeOrderAndPay(input: {
   cartId: string
   address: Record<string, unknown>
+  attribution?: unknown
+  consent?: unknown
 }): Promise<
   | {
       ok: true
@@ -198,7 +200,7 @@ export async function placeOrderAndPay(input: {
     const res = await fetch(`${MEDUSA_BACKEND_URL}/store/checkout/place`, {
       method: "POST",
       headers: authHeaders(),
-      body: JSON.stringify({ cart_id: input.cartId, address: input.address }),
+      body: JSON.stringify({ cart_id: input.cartId, address: input.address, attribution: input.attribution, consent: input.consent }),
       cache: "no-store",
     })
     const body = (await res.json().catch(() => ({}))) as any

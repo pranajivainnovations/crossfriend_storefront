@@ -33,6 +33,7 @@ export interface ConsentState {
  * copy tweak, or everyone gets re-prompted for nothing.
  */
 export const CONSENT_STORAGE_KEY = "cf_consent_v1"
+export const CONSENT_CHANGE_EVENT = "cf-consent-change"
 
 export const CONSENT_DENIED: ConsentState = {
   analytics_storage: "denied",
@@ -80,6 +81,10 @@ export function storeConsent(choice: ConsentChoice): void {
     // Nothing to do: the choice applies for this page view either way, and the banner will simply
     // ask again next time rather than assuming an answer it could not record.
   }
+  // Visit-source capture (lib/analytics/attribution.ts) listens for this: declining clears it at once.
+  try {
+    window.dispatchEvent(new Event(CONSENT_CHANGE_EVENT))
+  } catch {}
 }
 
 export function consentStateFor(choice: ConsentChoice): ConsentState {

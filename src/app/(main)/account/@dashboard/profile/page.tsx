@@ -5,6 +5,7 @@ import ProfileBillingAddress from "@modules/account/components/profile-billing-a
 import ProfileEmail from "@modules/account/components/profile-email"
 import ProfileName from "@modules/account/components/profile-name"
 import ProfileCompleteness from "@modules/account/components/profile-completeness"
+import MarketingConsent from "@modules/account/components/marketing-consent"
 
 import { getCustomer, listRegions } from "@lib/data"
 import { notFound } from "next/navigation"
@@ -42,6 +43,8 @@ export default async function Profile() {
         <ProfilePhone customer={customer} />
         <Divider />
         <ProfileBillingAddress customer={customer} regions={regions} />
+        <Divider />
+        <MarketingConsent mode="account" />
       </div>
     </div>
   )
