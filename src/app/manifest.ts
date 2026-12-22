@@ -20,7 +20,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "CrossFriend — Make Every Celebration Unforgettable",
     short_name: "CrossFriend",
     description:
-      "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more — all in one place.",
+      "Design your cake with AI in seconds, free, and never miss a birthday or anniversary with the free Occasion Calendar.",
     start_url: "/",
     display: "standalone",
     background_color: "#FFFFFF",

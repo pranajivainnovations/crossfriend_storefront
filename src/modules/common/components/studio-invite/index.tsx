@@ -1,16 +1,17 @@
-import { liveProductCount } from "@lib/data/catalogue-state"
+import { hasProducts, type Listing } from "@lib/data/catalogue-state"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
 
 /** Occasions the Studio can preselect (its own selector values, lower-cased). */
 const STUDIO_OCCASIONS = new Set(["birthday", "anniversary", "wedding", "festival", "kids", "special"])
 
 /**
- * Shown on shop and occasion pages while CrossFriend has no live products: instead of an empty grid
+ * Shown on a shop or occasion page while that page has no live products: instead of an empty grid
  * being the first thing a visitor meets, the AI Cake Studio is — opened with this page's occasion
  * already chosen where the Studio offers it. Renders nothing once products exist.
  */
-export default async function StudioInvite({ occasion, label }: { occasion?: string; label?: string }) {
-  if ((await liveProductCount()) !== 0) return null
+export default async function StudioInvite({ listing, occasion, label }: { listing: Listing; occasion?: string; label?: string }) {
+  // Only on a page that is itself empty (an unknown answer shows nothing).
+  if ((await hasProducts(listing)) !== false) return null
 
   const key = occasion?.trim().toLowerCase()
   const href = key && STUDIO_OCCASIONS.has(key) ? `/ai-cake-studio?occasion=${encodeURIComponent(key)}#ai-studio` : "/ai-cake-studio#ai-studio"

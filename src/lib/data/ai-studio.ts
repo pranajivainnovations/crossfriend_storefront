@@ -31,6 +31,8 @@ export interface GenerateRequest {
   /** id returned by uploadReferenceImage() — ownership is verified server-side against the logged-in customer.
    * Purpose isn't repeated here — it's already fixed on the upload itself, set at upload time. */
   referenceUploadId?: string
+  /** The customer ticked "share in the public gallery". Anything but true keeps the designs private. */
+  shareToGallery?: boolean
 }
 
 export type ReferencePurpose = "theme_reference" | "recreate_cake" | "photo_cake"
@@ -54,6 +56,8 @@ export interface DesignOutput {
   style: string
   /** Exact compiled prompt sent to the image provider — shown via "View AI Prompt" so it can be reused elsewhere */
   compiledPrompt?: string
+  /** Whether the backend saved this design as public — the customer's own choice. */
+  isPublic?: boolean
 }
 
 export interface GenerateResponse {

@@ -21,7 +21,7 @@ export const dynamic = "force-dynamic"
 export const fetchCache = "default-cache"
 
 export async function generateMetadata(): Promise<Metadata> {
-  const robots = await emptyListingRobots()
+  const robots = await emptyListingRobots({ kind: "ready" })
   return robots ? { ...METADATA, robots } : METADATA
 }
 
@@ -35,7 +35,6 @@ const METADATA: Metadata = {
     "cakes near me",
     "local bakery delivery",
     "pastries online",
-    "same day cake delivery",
   ],
   openGraph: {
     title: "Ready to Order",
@@ -52,11 +51,11 @@ async function ReadyToOrderPage({
   return <MarketplaceTemplate page={page} />
 }
 
-/** While the catalogue is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once products exist). */
+/** While this page is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once it has products). */
 export default async function WithStudioInvite(props: Parameters<typeof ReadyToOrderPage>[0]) {
   return (
     <>
-      <StudioInvite occasion={undefined} />
+      <StudioInvite listing={{ kind: "ready" }} occasion={undefined} />
       <ReadyToOrderPage {...props} />
     </>
   )

@@ -1,9 +1,9 @@
 /**
  * URLs for individual gallery designs.
  *
- * The prompt is the whole point. "unicorn birthday cake for a 5 year old" is a phrase people
- * actually type into a search box, and the Studio produces one of these every time somebody uses
- * it — so the URL carries the prompt and the id, in that order:
+ * Since 22 Dec 2026 the words come from the design's public title ("red-two-tier-unicorn-birthday-
+ * cake"), built from its attributes — not from the customer's prompt, which can carry a name. The
+ * URL carries those words and the id, in that order:
  *
  *   /ai-cake-studio/gallery/unicorn-birthday-cake-for-a-5-year-old-9f3a2b1c
  *
@@ -46,8 +46,10 @@ function slugifyPrompt(prompt: string): string {
  * falls back to the id alone. That URL is ugly but valid, which is the right trade: better a design
  * that is reachable and unremarkable than one that 404s.
  */
-export function designSlug(design: { id: string; prompt?: string | null }): string {
-  const words = slugifyPrompt(design.prompt ?? "")
+export function designSlug(design: { id: string; title?: string | null }): string {
+  // The public title, built from the design's attributes by the backend. Never the customer's own
+  // prompt (22 Dec 2026): prompts carry names and messages, and this ends up in a public URL.
+  const words = slugifyPrompt(design.title ?? "")
   const idPart = design.id.replace(/-/g, "").slice(0, ID_CHARS)
   return words ? `${words}-${idPart}` : idPart
 }

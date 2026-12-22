@@ -75,7 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     (typeof metadata.seo_description === "string" && metadata.seo_description.trim()
       ? metadata.seo_description.trim()
       : plainText(product.description, 160)) ||
-    `Buy ${product.title} online at CrossFriend. Same-day delivery available.`
+    `Buy ${product.title} online at CrossFriend.`
 
   return {
     title: seoTitle,

@@ -38,8 +38,11 @@ const MEDUSA_BACKEND_URL = process.env.MEDUSA_BACKEND_URL || "http://localhost:9
 interface Design {
   id: string
   imageUrl: string
+  /** Public title and description, built by the backend from the design's attributes only. Since
+   * 22 Dec 2026 `prompt` holds the same description — never the customer's own words. */
+  title?: string
+  description?: string
   prompt: string
-  compiledPrompt?: string
   style?: string
   occasion?: string
   flavor?: string
@@ -55,6 +58,7 @@ interface Design {
 interface Sibling {
   id: string
   imageUrl: string
+  title?: string
   prompt: string
   occasion?: string
 }
@@ -101,7 +105,7 @@ function describe(design: Design): string {
 
   const spec = parts.length ? ` — ${parts.join(", ")}` : ""
   const occasion = design.occasion ? ` for a ${design.occasion.toLowerCase()}` : ""
-  return `An AI-generated cake design${occasion}${spec}. Order it from a verified local baker on CrossFriend.`
+  return `An AI-generated cake design${occasion}${spec}. Design your own free in the CrossFriend AI Cake Studio.`
 }
 
 /** Cuts at a word boundary so a clipped prompt never ends mid-word. */
@@ -124,12 +128,13 @@ function designRef(design: Design): string {
   return design.id.replace(/-/g, "").slice(0, 6).toUpperCase()
 }
 function metaTitle(design: Design): string {
-  return `${clip(asTitle(design.prompt), 44)} · Design ${designRef(design)}`
+  return `${clip(design.title || asTitle(design.prompt), 44)} · Design ${designRef(design)}`
 }
 function metaDescription(design: Design): string {
-  const prompt = design.prompt?.trim().replace(/\s+/g, " ")
-  const quoted = prompt ? `“${clip(prompt, 70)}” — ` : ""
-  return `${quoted}${describe(design).replace(/ Order it from a verified local baker on CrossFriend\.$/, "")} Design ${designRef(design)} on CrossFriend.`
+  // Attributes only (occasion, colour, tiers, shape, decoration, style). The customer's prompt is
+  // never quoted here: it can carry a name or a message (22 Dec 2026).
+  const text = design.description || describe(design).replace(/ Design your own free in the CrossFriend AI Cake Studio\.$/, "")
+  return `${clip(text, 120)} Design ${designRef(design)} on CrossFriend.`
 }
 
 export async function generateMetadata({
@@ -214,7 +219,7 @@ export default async function DesignPage({ params }: { params: { slug: string } 
     permanentRedirect(`/ai-cake-studio/gallery/${canonicalSlug}`)
   }
 
-  const title = asTitle(design.prompt)
+  const title = design.title || asTitle(design.prompt)
   const path = `/ai-cake-studio/gallery/${canonicalSlug}`
 
   /**
@@ -275,7 +280,7 @@ export default async function DesignPage({ params }: { params: { slug: string } 
         </div>
 
         <div>
-          {/* The prompt as H1. This is the page's whole reason to exist: the phrase a person typed
+          {/* The public title as H1, built from the design attributes (never the customer prompt). Was: the phrase a person typed
               is the phrase another person will search for. */}
           <h1 className="font-heading text-2xl font-bold text-grey-90 small:text-3xl">{title}</h1>
 
@@ -378,13 +383,13 @@ export default async function DesignPage({ params }: { params: { slug: string } 
                 <div className="relative aspect-square overflow-hidden rounded-xl bg-grey-5">
                   <Image
                     src={sibling.imageUrl}
-                    alt={asTitle(sibling.prompt)}
+                    alt={sibling.title || asTitle(sibling.prompt)}
                     fill
                     sizes="(max-width: 640px) 50vw, 16vw"
                     className="object-cover transition-transform group-hover:scale-105"
                   />
                 </div>
-                <p className="mt-2 line-clamp-2 text-xs text-grey-60">{asTitle(sibling.prompt)}</p>
+                <p className="mt-2 line-clamp-2 text-xs text-grey-60">{sibling.title || asTitle(sibling.prompt)}</p>
               </Link>
             ))}
           </div>

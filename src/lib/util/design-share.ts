@@ -43,11 +43,8 @@ export interface ShareableDesign {
   prompt?: string
   imageUrl?: string
   /**
-   * False only when the customer has actively turned sharing off.
-   *
-   * Designs are created public, so undefined means public. This is not a default chosen for
-   * convenience — it matches what the backend does on insert, and treating "unknown" as private
-   * would suppress the design link for every design that has not been touched.
+   * True only when the design is in the public gallery. Since 22 Dec 2026 designs are private unless
+   * the customer chose to share, so anything but true is treated as private.
    */
   isPublic?: boolean
 }
@@ -66,12 +63,11 @@ export interface ShareableDesign {
  */
 export function designPageUrl(design: ShareableDesign, origin: string): string | null {
   if (!design.designId) return null
-  if (design.isPublic === false) return null
+  if (design.isPublic !== true) return null
 
-  // No prompt means designSlug falls back to the id alone, which resolves perfectly well — the page
-  // reads only the trailing fragment and then redirects to its own spelling. A bare-id URL that
-  // becomes descriptive on arrival beats a descriptive URL that describes the wrong thing.
-  const slug = designSlug({ id: design.designId, prompt: design.prompt ?? "" })
+  // Id only. The page reads just the trailing id and redirects to its own wording, which is built
+  // from the design's attributes — never put the customer's prompt into a link (22 Dec 2026).
+  const slug = designSlug({ id: design.designId })
   return `${origin}/ai-cake-studio/gallery/${slug}`
 }
 

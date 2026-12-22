@@ -26,6 +26,7 @@ const PAGE_SIZE = 50
 
 interface ShowcaseRow {
   id: string
+  title?: string
   prompt: string
   createdAt: string
 }

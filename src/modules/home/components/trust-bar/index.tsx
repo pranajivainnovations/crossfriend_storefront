@@ -3,8 +3,9 @@
 import { motion } from "framer-motion"
 
 const TRUST_ITEMS = [
-  { icon: "🚚", title: "Same-Day Delivery", desc: "Order before 2 PM" },
-  { icon: "🎂", title: "Freshly Baked", desc: "Straight from the oven" },
+  // No delivery or stock promises until products are live and bakers deliver (22 Dec 2026).
+  { icon: "🎨", title: "Free AI Cake Design", desc: "See your cake in seconds" },
+  { icon: "📅", title: "Free Occasion Calendar", desc: "Reminders before the day" },
   { icon: "💯", title: "100% Customizable", desc: "Your way, your message" },
   { icon: "🔒", title: "Secure Payments", desc: "UPI, Cards & COD" },
 ]

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react"
 
 import { getPushKey, subscribeToPush, unsubscribeFromPush } from "@lib/data/push"
+import { track } from "@lib/analytics"
 
 /**
  * Asking a visitor whether they want notifications.
@@ -147,6 +148,7 @@ export default function PushOptIn({
 
       setState("on")
       setNote("You're set — we'll let you know.")
+      track("push_notifications_enabled")
     } catch (error) {
       console.error("[push] enable failed", error)
       setNote("Your browser refused notifications here.")

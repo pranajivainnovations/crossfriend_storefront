@@ -43,6 +43,9 @@ export interface GeneratedDesign {
    * /store/ai-studio/product so the backend can look up whether this customer already has a product
    * for this exact design, instead of only trusting frontend state that a page reload would lose. */
   designId?: string
+  /** In the public gallery. Set from what the customer chose before generating; true for designs
+   * adopted from the gallery, which are public by definition. */
+  isPublic?: boolean
 }
 
 export interface AiAnalysis {

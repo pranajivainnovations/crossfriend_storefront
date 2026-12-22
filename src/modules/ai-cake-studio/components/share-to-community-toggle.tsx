@@ -13,13 +13,19 @@ import { useState } from "react"
  * Deliberately states what sharing exposes. "Share" alone doesn't tell anyone that the prompt travels
  * with the image, and the prompt is the part carrying the personal detail.
  */
+/**
+ * What sharing means, said the same way before generating (the Studio's tickbox) and after (this
+ * toggle). The picture itself is public, so any name or message written on the cake is too. The
+ * customer's typed prompt is NOT published: the gallery describes a design from its attributes.
+ */
+export const GALLERY_DISCLOSURE =
+  "Shared designs are public and may appear in Google and other search engines, including any name or message written on the cake in the picture. Your typed description stays private."
+
 export default function ShareToCommunityToggle({
   designId,
-  // Matches what the backend actually does: cake_designs rows are inserted with is_public = true,
-  // because the image is generated at CrossFriend's expense and the community gallery only exists if
-  // designs land in it. Defaulting this control to false would have shown "off" for a design that was
-  // already public — a toggle that misreports the current state is worse than no toggle.
-  initialIsPublic = true,
+  // What the design was saved as: public only if the customer ticked "share" before generating
+  // (22 Dec 2026). Callers pass the real value; false is the safe default.
+  initialIsPublic = false,
   onVisibilityChange,
 }: {
   /** Server-side design id. Locally-generated designs that haven't been persisted have none. */
@@ -102,7 +108,7 @@ export default function ShareToCommunityToggle({
           </span>
           <span className="block text-[10px] leading-snug text-slate-500">
             {isPublic
-              ? "Anyone can see this design and the prompt behind it. Turn off to keep it private."
+              ? `${GALLERY_DISCLOSURE} Turn off to keep it private.`
               : "Hidden from the gallery. Only you can see it."}
           </span>
         </span>

@@ -19,7 +19,7 @@ import BakerFinder from "./baker-finder"
 import PromptReveal from "./prompt-reveal"
 import StudioProgressRail, { type StudioStep } from "./studio-progress-rail"
 import RefineRequest from "./refine-request"
-import ShareToCommunityToggle from "./share-to-community-toggle"
+import ShareToCommunityToggle, { GALLERY_DISCLOSURE } from "./share-to-community-toggle"
 import PushOptIn from "@modules/common/components/push-opt-in"
 import {
   designFileName,
@@ -87,6 +87,9 @@ function pickDefaultModelId(options: AiModelOption[]): string {
 // Mock designs are only used when explicitly enabled (local dev) so that we
 // never hit the paid AI provider by accident. Unset/false in every deployed
 // environment calls the real Medusa backend via /api/ai-studio/generate.
+/** Remembers that this browser's customer chose to share to the gallery. */
+const SHARE_PREF_KEY = "cf_studio_share_gallery"
+
 const USE_MOCK_AI_STUDIO = process.env.NEXT_PUBLIC_USE_MOCK_AI_STUDIO === "true"
 
 // ─── Types ─────────────────────────────────────────────────────────────────
@@ -416,10 +419,15 @@ function DesignCard({
         <p className="mt-1 line-clamp-2 text-xs text-slate-500">{design.description}</p>
         {/* Designs are private now; this is how a customer chooses to publish one. Only renders for
             designs that exist server-side — a locally-generated card has nothing to toggle yet. */}
-        <ShareToCommunityToggle
-          designId={design.designId}
-          onVisibilityChange={onVisibilityChange}
-        />
+        {/* Only for the customer's own designs. A design adopted from the gallery is someone
+            else's: it is public already and this customer can't change it. */}
+        {!design.id.startsWith("showcase-") && (
+          <ShareToCommunityToggle
+            designId={design.designId}
+            initialIsPublic={design.isPublic === true}
+            onVisibilityChange={onVisibilityChange}
+          />
+        )}
       </div>
     </div>
   )
@@ -943,6 +951,7 @@ export default function AiStudioSection({ customer }: Props) {
       imageProvider: selectedModel?.provider,
       imageModel: selectedModel?.model,
       referenceUploadId: referenceUploadId ?? undefined,
+      shareToGallery,
     })
 
     setGenerating(false)
@@ -1031,6 +1040,7 @@ export default function AiStudioSection({ customer }: Props) {
         liked: false,
         imageUrl: d.imageUrl,
         compiledPrompt: d.compiledPrompt,
+        isPublic: d.isPublic === true,
       })),
     ])
     setGenerated(true)
@@ -1100,6 +1110,7 @@ export default function AiStudioSection({ customer }: Props) {
       liked: false,
       imageUrl: payload.imageUrl,
       compiledPrompt: payload.compiledPrompt,
+      isPublic: true,
     }
 
     /**
@@ -1238,21 +1249,32 @@ export default function AiStudioSection({ customer }: Props) {
   const [sharing, setSharing] = useState(false)
 
   /**
-   * Designs the customer has actively made private, by server-side id.
-   *
-   * Only exceptions are tracked, not every design's state. Designs are created public, so an empty
-   * set is the correct starting picture rather than an unknown one — and this way a design the
-   * customer never touched needs no entry.
+   * "Share in the public gallery", chosen before generating (22 Dec 2026). Off until the customer
+   * ticks it: designs are private unless they say otherwise. Once ticked, the choice is remembered
+   * in this browser so a returning customer doesn't have to tick it every time; unticking forgets it.
    */
-  const [privateDesignIds, setPrivateDesignIds] = useState<Set<string>>(new Set())
+  const [shareToGallery, setShareToGallery] = useState(false)
+  useEffect(() => {
+    try {
+      if (window.localStorage.getItem(SHARE_PREF_KEY) === "yes") setShareToGallery(true)
+    } catch {}
+  }, [])
+  const handleShareChoice = (next: boolean) => {
+    setShareToGallery(next)
+    try {
+      if (next) window.localStorage.setItem(SHARE_PREF_KEY, "yes")
+      else window.localStorage.removeItem(SHARE_PREF_KEY)
+    } catch {}
+  }
+
+  /**
+   * Visibility changes the customer made after generating, by server-side id. A design with no
+   * entry is as it was saved (design.isPublic).
+   */
+  const [visibilityOverrides, setVisibilityOverrides] = useState<Record<string, boolean>>({})
 
   const handleVisibilityChange = (designId: string, isPublic: boolean) => {
-    setPrivateDesignIds((current) => {
-      const next = new Set(current)
-      if (isPublic) next.delete(designId)
-      else next.add(designId)
-      return next
-    })
+    setVisibilityOverrides((current) => ({ ...current, [designId]: isPublic }))
   }
 
   /**
@@ -1272,7 +1294,9 @@ export default function AiStudioSection({ customer }: Props) {
       // gallery page resolves on the trailing id regardless of the prose.
       prompt: design.description,
       imageUrl: design.imageUrl,
-      isPublic: design.designId ? !privateDesignIds.has(design.designId) : undefined,
+      isPublic: design.designId
+        ? visibilityOverrides[design.designId] ?? design.isPublic === true
+        : false,
     }
 
     const designUrl = designPageUrl(shareable, origin)
@@ -1915,6 +1939,22 @@ export default function AiStudioSection({ customer }: Props) {
 
                 <AttemptsBadge attemptsLeft={attemptsLeft} />
               </div>
+            )}
+
+            {isLoggedIn && hasAttempts && (
+              <label className="flex max-w-xl cursor-pointer items-start gap-2.5 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-left">
+                <input
+                  type="checkbox"
+                  checked={shareToGallery}
+                  onChange={(e) => handleShareChoice(e.target.checked)}
+                  className="mt-0.5 h-4 w-4 shrink-0 accent-cf-purple-600"
+                />
+                <span className="text-xs leading-relaxed text-slate-600">
+                  <span className="font-semibold text-slate-800">Share these designs in the public gallery</span>
+                  <br />
+                  {GALLERY_DISCLOSURE} Leave this unticked to keep them private.
+                </span>
+              </label>
             )}
 
             {/**

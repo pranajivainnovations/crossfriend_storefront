@@ -29,15 +29,15 @@ export default function CtaBanner({ whatsappNumber }: { whatsappNumber: string }
             Ready to make it special?
           </h2>
           <p className="text-white/80 text-sm small:text-base mb-6 leading-relaxed">
-            Join thousands of happy customers who trust CrossFriend for their celebrations.
-            Free delivery on your first order!
+            Design your cake free with AI, and let the Occasion Calendar remind you before
+            the big day.
           </p>
           <div className="flex flex-col xsmall:flex-row gap-3 justify-center">
             <LocalizedClientLink
-              href="/ready-to-order"
+              href="/ai-cake-studio#ai-studio"
               className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl bg-white text-cf-orange font-semibold text-base hover:shadow-xl hover:-translate-y-0.5 transition-all duration-200"
             >
-              Shop Now
+              Design your cake
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
               </svg>

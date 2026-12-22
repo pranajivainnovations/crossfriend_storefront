@@ -10,7 +10,6 @@ import OccasionCalendarPromo from "@modules/home/components/occasion-calendar-pr
 import OccasionGrid from "@modules/home/components/occasion-grid"
 import CategoryStrip from "@modules/home/components/category-strip"
 import HowItWorks from "@modules/home/components/how-it-works"
-import Testimonials from "@modules/home/components/testimonials"
 import CtaBanner from "@modules/home/components/cta-banner"
 import { getSiteSettings } from "@lib/data/site-settings"
 import { BASE_URL } from "@lib/util/seo"
@@ -60,7 +59,7 @@ export const metadata: Metadata = {
     "anniversary",
     "festival",
     "kids party",
-    "same day delivery",
+    "ai cake design",
   ],
   /**
    * url, siteName and locale are repeated here even though the root layout already sets them.
@@ -183,8 +182,8 @@ export default async function Home() {
       */}
       <Hero />
 
-      {/* Deliberately directly under the hero and nowhere else. Delivery, payment and refund
-          promises answer the doubt created by the hero's claim, so they belong against it. */}
+      {/* Deliberately directly under the hero. Only promises that are true today: no delivery
+          or availability claims until there are products and bakers that deliver. */}
       <TrustBar />
 
       {/* Second only to the Studio hero: the free tool that brings people back. */}
@@ -223,7 +222,8 @@ export default async function Home() {
 
       <HowItWorks />
 
-      <Testimonials />
+      {/* Testimonials removed 22 Dec 2026: they were hard-coded, not from real orders, and claimed
+          deliveries that had not happened. Bring back only with real customer reviews. */}
 
       <CtaBanner whatsappNumber={settings.whatsappNumber} />
     </>

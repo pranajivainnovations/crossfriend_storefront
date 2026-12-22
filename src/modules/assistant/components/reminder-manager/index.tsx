@@ -9,6 +9,7 @@ import {
   type Reminder,
 } from "@lib/data/reminders"
 import PushOptIn from "@modules/common/components/push-opt-in"
+import { track } from "@lib/analytics"
 
 /**
  * Creating and managing reminders.
@@ -71,6 +72,11 @@ export default function ReminderManager({ reminders }: { reminders: Reminder[] }
         return
       }
       setSaved("Saved. It's in the list below.")
+      // Settings only. The title, date and notes are the customer's private details and never leave.
+      track("occasion_reminder_saved", {
+        repeat_rule: String(formData.get("repeatRule") ?? ""),
+        lead_days: Number(formData.get("leadDays") ?? 0),
+      })
       // Uncontrolled fields; React resets the form itself once a form action resolves.
     })
   }

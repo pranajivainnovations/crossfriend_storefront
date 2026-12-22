@@ -37,17 +37,17 @@ export const metadata: Metadata = {
     template: "%s | CrossFriend",
   },
   description:
-    "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more — all in one place with same-day delivery.",
+    "Design your cake with AI in seconds, free, and never miss a birthday or anniversary with the free Occasion Calendar.",
   keywords: [
     "celebration shop",
     "party supplies",
     "cakes online",
     "birthday decorations",
-    "gifts delivery",
     "costumes",
     "anniversary",
     "festival shopping",
-    "same day delivery",
+    "ai cake design",
+    "birthday reminder",
   ],
   authors: [{ name: "CrossFriend" }],
   creator: "CrossFriend",
@@ -57,13 +57,13 @@ export const metadata: Metadata = {
     siteName: "CrossFriend",
     title: "CrossFriend — Make Every Celebration Unforgettable",
     description:
-      "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more — all in one place.",
+      "Design your cake with AI in seconds, free, and never miss a birthday or anniversary with the free Occasion Calendar.",
   },
   twitter: {
     card: "summary_large_image",
     title: "CrossFriend — Make Every Celebration Unforgettable",
     description:
-      "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more.",
+      "Design your cake with AI in seconds, free, and never miss a birthday or anniversary with the free Occasion Calendar.",
   },
   robots: {
     index: true,
@@ -199,7 +199,7 @@ export default async function RootLayout(props: { children: React.ReactNode }) {
       name: "CrossFriend",
       url: BASE_URL,
       description:
-        "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more.",
+        "Design your cake with AI in seconds, free, and never miss a birthday or anniversary with the free Occasion Calendar.",
       publisher: { "@id": ORGANIZATION_ID },
       inLanguage: "en-IN",
     },

@@ -14,6 +14,8 @@ import type { GeneratedDesign } from "@modules/ai-cake-studio/types"
 interface ShowcaseDesign {
   id: string
   imageUrl: string
+  /** Attribute-only public title (backend). `prompt` holds the matching description, not the customer's words. */
+  title?: string
   prompt: string
   /** Exact compiled prompt sent to the image provider — public by design, so visitors can reuse it elsewhere */
   compiledPrompt?: string
