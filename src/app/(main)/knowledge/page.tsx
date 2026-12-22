@@ -4,7 +4,7 @@ import Link from "next/link"
 
 import { imageUrl } from "@lib/sanity/client"
 import { getArticles, type ArticleCard } from "@lib/sanity/queries"
-import {
+import { DEFAULT_OG_IMAGE,
   absoluteUrl,
   breadcrumbJsonLd,
   jsonLdScriptProps,
@@ -34,6 +34,7 @@ export const metadata: Metadata = {
     url: absoluteUrl("/knowledge"),
     type: "website",
     locale: "en_IN",
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

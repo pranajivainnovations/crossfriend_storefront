@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import Image from "next/image"
 import Link from "next/link"
-import { notFound, redirect } from "next/navigation"
+import { notFound, permanentRedirect } from "next/navigation"
 
 import { designSlug, idFragmentFromSlug } from "@lib/util/design-slug"
 import DesignShareButton from "@modules/ai-cake-studio/components/design-share-button"
@@ -104,6 +104,34 @@ function describe(design: Design): string {
   return `An AI-generated cake design${occasion}${spec}. Order it from a verified local baker on CrossFriend.`
 }
 
+/** Cuts at a word boundary so a clipped prompt never ends mid-word. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text
+  const cut = text.slice(0, max + 1)
+  const space = cut.lastIndexOf(" ")
+  return `${(space > max * 0.6 ? cut.slice(0, space) : text.slice(0, max)).replace(/[\s,.;:–—-]+$/, "")}…`
+}
+
+/**
+ * Search titles and descriptions, kept distinct per design.
+ *
+ * People often generate several designs from one prompt (and re-run good prompts), so a title or
+ * description built from the prompt alone repeated across pages — the audit's duplicate-metadata
+ * findings. The short design reference (the same id fragment the URL ends in) is what makes each
+ * one unique; the visible page text is unchanged.
+ */
+function designRef(design: Design): string {
+  return design.id.replace(/-/g, "").slice(0, 6).toUpperCase()
+}
+function metaTitle(design: Design): string {
+  return `${clip(asTitle(design.prompt), 44)} · Design ${designRef(design)}`
+}
+function metaDescription(design: Design): string {
+  const prompt = design.prompt?.trim().replace(/\s+/g, " ")
+  const quoted = prompt ? `“${clip(prompt, 70)}” — ` : ""
+  return `${quoted}${describe(design).replace(/ Order it from a verified local baker on CrossFriend\.$/, "")} Design ${designRef(design)} on CrossFriend.`
+}
+
 export async function generateMetadata({
   params,
 }: {
@@ -133,16 +161,16 @@ export async function generateMetadata({
   if (!data) notFound()
 
   const { design } = data!
-  const title = asTitle(design.prompt)
+  const title = metaTitle(design)
   const canonical = `/ai-cake-studio/gallery/${designSlug(design)}`
 
   return {
     title,
-    description: describe(design),
+    description: metaDescription(design),
     alternates: { canonical },
     openGraph: {
       title,
-      description: describe(design),
+      description: metaDescription(design),
       url: absoluteUrl(canonical),
       type: "article",
       /**
@@ -167,7 +195,7 @@ export async function generateMetadata({
     twitter: {
       card: "summary_large_image",
       title,
-      description: describe(design),
+      description: metaDescription(design),
       images: [absoluteUrl(`/api/ai-studio/designs/${design.id}/share-card?variant=og`)],
     },
   }
@@ -183,7 +211,7 @@ export default async function DesignPage({ params }: { params: { slug: string } 
   // An older or hand-typed slug still resolves, because only the id fragment is read. Send it to
   // the current spelling so one design never accumulates several indexed URLs.
   if (params.slug !== canonicalSlug) {
-    redirect(`/ai-cake-studio/gallery/${canonicalSlug}`)
+    permanentRedirect(`/ai-cake-studio/gallery/${canonicalSlug}`)
   }
 
   const title = asTitle(design.prompt)

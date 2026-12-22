@@ -150,3 +150,42 @@ export const CAKE_SIZE_EXTRA_FAQ: FaqEntry[] = [
       "Refrigerate it for the frosting's safety, not for the cake's freshness. Fresh cream, custard and cheese-based frostings must be kept cold. But sponge goes stale fastest at fridge temperature — starch retrogradation runs quickest just above freezing — so a plain or fondant-covered cake keeps better in a sealed box at room temperature. If you need to store cake for more than a couple of days, freezing is better than refrigerating, because it skips past the temperature range where staling is quickest.",
   },
 ]
+
+/**
+ * The Occasion Calendar (/assistant). Read against the reminder code: yearly or once; on the day,
+ * 1, 3, 7 or 14 days before; delivered as a web push notification to devices where the person
+ * switched notifications on (services/reminders/deliver.ts) — never SMS. Nothing here mentions a
+ * cake: the calendar has to make sense on its own.
+ */
+export const OCCASION_CALENDAR_FAQ: FaqEntry[] = [
+  {
+    question: "What is the CrossFriend Occasion Calendar?",
+    answer:
+      "A free calendar for the dates you don't want to miss — birthdays, anniversaries and other celebrations. You save a date once and CrossFriend reminds you before it arrives, every year if you choose.",
+  },
+  {
+    question: "How do the reminders reach me?",
+    answer:
+      "As a notification from your browser, on each phone or computer where you switch notifications on. CrossFriend does not send these reminders by SMS. Your saved dates are also always listed on the calendar page when you sign in.",
+  },
+  {
+    question: "How early will I be reminded?",
+    answer:
+      "You choose for each date: on the day, 1 day before, 3 days before, a week before or 2 weeks before.",
+  },
+  {
+    question: "Can a reminder repeat every year?",
+    answer:
+      "Yes. Each date can repeat every year, which suits birthdays and anniversaries, or be reminded just once.",
+  },
+  {
+    question: "Do I need to buy anything to use it?",
+    answer:
+      "No. The Occasion Calendar is free and works whether or not you ever order from CrossFriend. You only need to sign in with your mobile number so your dates are saved to your account.",
+  },
+  {
+    question: "Who can see the dates I save?",
+    answer:
+      "Only you. Your dates are tied to your account and shown only when you are signed in. You can edit or delete any of them at any time.",
+  },
+]

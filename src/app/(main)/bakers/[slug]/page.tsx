@@ -8,7 +8,7 @@ import { getProductsById, getRegion } from "@lib/data"
 import transformProductPreview from "@lib/util/transform-product-preview"
 import BakerBadges from "@modules/bakers/components/baker-badges"
 import ProductPreview from "@modules/products/components/product-preview"
-import {
+import { DEFAULT_OG_IMAGE,
   ORGANIZATION_ID,
   absoluteUrl,
   breadcrumbJsonLd,
@@ -36,7 +36,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     openGraph: {
       title: baker.name,
       description,
-      images: baker.coverUrl || baker.photoUrl ? [baker.coverUrl || baker.photoUrl!] : undefined,
+      // The brand card when the bakery has no photo yet, rather than a share with no picture.
+      images: baker.coverUrl || baker.photoUrl ? [baker.coverUrl || baker.photoUrl!] : [DEFAULT_OG_IMAGE],
     },
     alternates: {
       canonical: `/bakers/${params.slug}`,

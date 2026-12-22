@@ -8,6 +8,15 @@ import LocalizedClientLink from "@modules/common/components/localized-client-lin
 import PushOptIn from "@modules/common/components/push-opt-in"
 import MedusaCTA from "@modules/layout/components/medusa-cta"
 
+const PLAN_LINKS = [
+  { href: "/ai-cake-studio", label: "AI Cake Studio" },
+  { href: "/assistant", label: "Occasion Calendar" },
+  { href: "/ai-cake-studio/gallery", label: "AI Cake Design Gallery" },
+  { href: "/cake-size-calculator", label: "Cake Size Calculator" },
+  { href: "/knowledge", label: "Cake Guides" },
+  { href: "/occasions", label: "All Occasions" },
+]
+
 export default async function Footer() {
   const [{ collections }, occasions, productTypes] = await Promise.all([
     getCollectionsList(0, 6).catch(() => ({ collections: [] })),
@@ -36,6 +45,23 @@ export default async function Footer() {
 
           {/* Links grid */}
           <div className="text-small-regular gap-10 md:gap-x-16 grid grid-cols-2 sm:grid-cols-4">
+            {/* The free tools first: they work for everyone today, catalogue or not, and a link on
+                every page is what keeps each of them from being an orphan to a crawler. */}
+            <div className="flex flex-col gap-y-2">
+              <span className="text-xs font-semibold uppercase tracking-wider text-grey-40 mb-1">
+                Plan &amp; design
+              </span>
+              <ul className="grid grid-cols-1 gap-2 text-sm text-grey-30">
+                {PLAN_LINKS.map((l) => (
+                  <li key={l.href}>
+                    <LocalizedClientLink href={l.href} className="hover:text-white transition-colors">
+                      {l.label}
+                    </LocalizedClientLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
             {/* Occasions (dynamic) */}
             {occasions.length > 0 && (
               <div className="flex flex-col gap-y-2">

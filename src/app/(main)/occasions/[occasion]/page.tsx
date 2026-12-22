@@ -1,3 +1,5 @@
+import { emptyListingRobots } from "@lib/data/catalogue-state"
+import StudioInvite from "@modules/common/components/studio-invite"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 import { getOccasions, getOccasionBySlug } from "@lib/data/dynamic"
@@ -23,7 +25,7 @@ type Props = {
   params: { occasion: string }
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function baseMetadata({ params }: Props): Promise<Metadata> {
   const occasion = await getOccasionBySlug(params.occasion)
   if (!occasion) return {}
 
@@ -38,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function OccasionPage({ params }: Props) {
+async function OccasionPage({ params }: Props) {
   const occasion = await getOccasionBySlug(params.occasion)
 
   if (!occasion) {
@@ -46,4 +48,20 @@ export default async function OccasionPage({ params }: Props) {
   }
 
   return <OccasionTemplate occasion={occasion} />
+}
+
+/** Adds the empty-catalogue noindex (lib/data/catalogue-state.ts) to the page's own metadata. */
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]): Promise<Metadata> {
+  const [base, robots] = await Promise.all([baseMetadata(props), emptyListingRobots()])
+  return robots ? { ...base, robots } : base
+}
+
+/** While the catalogue is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once products exist). */
+export default async function WithStudioInvite(props: Parameters<typeof OccasionPage>[0]) {
+  return (
+    <>
+      <StudioInvite occasion={props.params?.occasion} />
+      <OccasionPage {...props} />
+    </>
+  )
 }

@@ -70,7 +70,7 @@ type AiModelOption = {
 }
 
 const FALLBACK_AI_MODEL_OPTIONS: AiModelOption[] = [
-  { id: "openai-gpt-image-1", provider: "openai", model: "gpt-image-1", label: "GPT Image", hint: "Best for on-cake text & detailed, multi-element scenes", enabled: true, default: true },
+  { id: "openai-gpt-image-2", provider: "openai", model: "gpt-image-2", label: "GPT Image", hint: "Best for on-cake text & detailed, multi-element scenes", enabled: true, default: true },
   { id: "replicate-flux", provider: "replicate", model: "black-forest-labs/flux-1.1-pro", label: "FLUX", hint: "Fast, photorealistic bakery-style shots", enabled: true },
   { id: "gemini-2.5-flash-image", provider: "gemini", model: "gemini-2.5-flash-image", label: "Gemini", hint: "Detailed, multi-element scenes", enabled: false },
 ]
@@ -526,6 +526,16 @@ export default function AiStudioSection({ customer }: Props) {
     weight: "1",
   })
 
+  /* ?occasion=birthday (from an occasion or empty shop page) preselects that occasion. Read once on
+     mount from window.location rather than useSearchParams, which would need a Suspense boundary
+     around this whole section; only values the Studio already offers are accepted. */
+  useEffect(() => {
+    const wanted = new URLSearchParams(window.location.search).get("occasion")?.trim().toLowerCase()
+    if (!wanted) return
+    const match = FALLBACK_SELECTORS.occasions.find((o) => o.value.toLowerCase() === wanted)
+    if (match) setSel((prev) => ({ ...prev, occasion: match.value }))
+  }, [])
+
   // Progressive disclosure — Weight/Tiers/Shape/Message stay visible (the fields that matter most,
   // or that most people actually want to change), everything else collapses under its own toggle so
   // the form doesn't open as one long scroll of pill rows.
@@ -964,6 +974,18 @@ export default function AiStudioSection({ customer }: Props) {
         setGenerationError(
           result.error ||
             "You have used all your design generations. Talk to us and we can add more to your account."
+        )
+        return
+      }
+
+      /* The image service itself failed. "Try again" alone kept people retrying a model that had
+         been switched off for weeks; name the other model they can pick instead, when there is one. */
+      if (result.code === "PROVIDER_ERROR") {
+        const other = aiModelOptions.find((o) => o.enabled && o.id !== aiModelId)
+        setGenerationError(
+          other
+            ? `${selectedModel?.label ?? "This design model"} isn't responding right now. Choose ${other.label} under “AI model” and try again — your description is kept.`
+            : "Our design service isn't responding right now. Please try again in a few minutes — your description is kept."
         )
         return
       }

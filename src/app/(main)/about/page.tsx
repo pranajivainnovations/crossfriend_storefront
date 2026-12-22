@@ -2,7 +2,7 @@ import { Metadata } from "next"
 import Link from "next/link"
 
 import { ENTITY } from "@lib/constants/legal"
-import { absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps, ORGANIZATION_ID } from "@lib/util/seo"
+import { DEFAULT_OG_IMAGE, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps, ORGANIZATION_ID } from "@lib/util/seo"
 
 /**
  * Who operates CrossFriend.
@@ -27,13 +27,14 @@ import { absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps, ORGANIZATION_ID } fro
 
 export const metadata: Metadata = {
   title: "About CrossFriend",
-  description: `CrossFriend is an online celebration marketplace operated by ${ENTITY.legalName}. Customers design cakes with AI and order them from verified local bakers in Delhi NCR.`,
+  description: `CrossFriend, operated by ${ENTITY.legalName}: design cakes with AI and order them from verified local bakers in Delhi NCR.`,
   alternates: { canonical: "/about" },
   openGraph: {
     title: "About CrossFriend",
     description: `CrossFriend is a brand and online platform owned and operated by ${ENTITY.legalName}.`,
     url: absoluteUrl("/about"),
     type: "website",
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

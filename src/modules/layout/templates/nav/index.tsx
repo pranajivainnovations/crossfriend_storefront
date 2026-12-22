@@ -59,6 +59,14 @@ export default async function Nav() {
               <span className="small:hidden">AI Studio</span>
               <span className="hidden small:inline">AI Cake Studio</span>
             </LocalizedClientLink>
+            <LocalizedClientLink
+              href="/assistant"
+              className="hidden shrink-0 items-center gap-1 rounded-full bg-cf-purple-50 px-3 py-1 text-sm font-semibold text-cf-purple-700 transition-colors hover:bg-cf-purple-100 medium:flex"
+              data-testid="nav-calendar-link"
+            >
+              <span aria-hidden="true">🗓️</span>
+              <span>Occasion Calendar</span>
+            </LocalizedClientLink>
 
             {/* Desktop mega-menu */}
             <div className="hidden small:flex items-center h-full ml-4">
@@ -120,6 +128,13 @@ export default async function Nav() {
                 on the same rail: it is a landing page for informational searches, and a link
                 present on every page is what tells a crawler it is not an orphan.
               */}
+              <LocalizedClientLink
+                href="/assistant"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-semibold text-cf-purple-700 transition-colors hover:bg-cf-warm hover:text-cf-orange"
+              >
+                <span aria-hidden="true">🗓️</span>
+                <span>Occasion Calendar</span>
+              </LocalizedClientLink>
               <LocalizedClientLink
                 href="/cake-size-calculator"
                 className="flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-xs font-medium text-ui-fg-subtle transition-colors hover:bg-cf-warm hover:text-cf-orange"

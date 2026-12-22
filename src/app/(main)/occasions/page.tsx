@@ -1,3 +1,5 @@
+import { emptyListingRobots } from "@lib/data/catalogue-state"
+import StudioInvite from "@modules/common/components/studio-invite"
 import { Metadata } from "next"
 import { getOccasions } from "@lib/data/dynamic"
 import LocalizedClientLink from "@modules/common/components/localized-client-link"
@@ -23,7 +25,12 @@ import {
 export const dynamic = "force-dynamic"
 export const fetchCache = "default-cache"
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const robots = await emptyListingRobots()
+  return robots ? { ...METADATA, robots } : METADATA
+}
+
+const METADATA: Metadata = {
   alternates: { canonical: "/occasions" },
   title: "All Occasions",
   description:
@@ -35,7 +42,7 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function OccasionsPage() {
+async function OccasionsPage() {
   const occasions = await getOccasions()
 
   return (
@@ -92,5 +99,15 @@ export default async function OccasionsPage() {
         )}
       </div>
     </div>
+  )
+}
+
+/** While the catalogue is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once products exist). */
+export default async function WithStudioInvite() {
+  return (
+    <>
+      <StudioInvite occasion={undefined} />
+      <OccasionsPage />
+    </>
   )
 }

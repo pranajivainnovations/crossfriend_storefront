@@ -1,7 +1,7 @@
 import { Metadata } from "next"
 import { cookies } from "next/headers"
 import { getCustomer } from "@lib/data"
-import { absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@lib/util/seo"
+import { DEFAULT_OG_IMAGE, absoluteUrl, breadcrumbJsonLd, jsonLdScriptProps } from "@lib/util/seo"
 import GalleryClient from "./gallery-client"
 
 export const revalidate = 300
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   // web page and a quoted falsehood once an answer engine repeats it, and it is the kind of claim
   // that quietly ages into being true, so nobody ever goes back and checks it.
   description:
-    "Browse AI-generated cake designs created by the CrossFriend community, each shown with the prompt that made it. Get inspired for a birthday, wedding, kids party or any celebration — then design your own.",
+    "AI-generated cake designs from the CrossFriend community, each with the prompt that made it. Ideas for birthdays, weddings and kids' parties — then design your own.",
   keywords: [
     "AI cake designs",
     "cake design gallery",
@@ -25,6 +25,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "AI Cake Design Gallery",
     description: "Browse community-created AI cake designs. Get inspired or use a prompt to create your own.",
+    images: [DEFAULT_OG_IMAGE],
   },
 }
 

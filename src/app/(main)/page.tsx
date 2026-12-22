@@ -6,6 +6,7 @@ import { getOccasions } from "@lib/data/dynamic"
 import FeaturedProducts from "@modules/home/components/featured-products"
 import Hero from "@modules/home/components/hero"
 import TrustBar from "@modules/home/components/trust-bar"
+import OccasionCalendarPromo from "@modules/home/components/occasion-calendar-promo"
 import OccasionGrid from "@modules/home/components/occasion-grid"
 import CategoryStrip from "@modules/home/components/category-strip"
 import HowItWorks from "@modules/home/components/how-it-works"
@@ -46,7 +47,8 @@ export const metadata: Metadata = {
   // second time. Every other page title is bare and correctly gets the suffix appended.
   title: { absolute: "CrossFriend — Make Every Celebration Unforgettable" },
   description:
-    "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more — all in one place. Same-day delivery available.",
+    // Leads with the two free tools; the old line promised same-day delivery before anything was for sale.
+    "Design your cake with AI in seconds, free — and never miss a birthday or anniversary with the free Occasion Calendar. Celebrations made easy with CrossFriend.",
   keywords: [
     "celebration",
     "birthday party",
@@ -77,7 +79,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "CrossFriend — Make Every Celebration Unforgettable",
     description:
-      "Plan your perfect celebration. Shop cakes, decorations, gifts, costumes and more — all in one place.",
+      "Design your cake with AI in seconds, free — and never miss a birthday or anniversary with the free Occasion Calendar. Celebrations made easy with CrossFriend.",
     type: "website",
     url: BASE_URL,
     siteName: "CrossFriend",
@@ -184,6 +186,9 @@ export default async function Home() {
       {/* Deliberately directly under the hero and nowhere else. Delivery, payment and refund
           promises answer the doubt created by the hero's claim, so they belong against it. */}
       <TrustBar />
+
+      {/* Second only to the Studio hero: the free tool that brings people back. */}
+      <OccasionCalendarPromo />
 
       {/* Real products, as high as the data allows. The hero sells the idea; this proves there is
           a shop behind it. Renders nothing when empty, so an onboarding marketplace shows no

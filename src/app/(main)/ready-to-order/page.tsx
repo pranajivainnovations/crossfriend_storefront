@@ -1,3 +1,5 @@
+import { emptyListingRobots } from "@lib/data/catalogue-state"
+import StudioInvite from "@modules/common/components/studio-invite"
 import { Metadata } from "next"
 
 import MarketplaceTemplate from "@modules/marketplace/templates"
@@ -18,7 +20,12 @@ import MarketplaceTemplate from "@modules/marketplace/templates"
 export const dynamic = "force-dynamic"
 export const fetchCache = "default-cache"
 
-export const metadata: Metadata = {
+export async function generateMetadata(): Promise<Metadata> {
+  const robots = await emptyListingRobots()
+  return robots ? { ...METADATA, robots } : METADATA
+}
+
+const METADATA: Metadata = {
   alternates: { canonical: "/ready-to-order" },
   title: "Ready to Order",
   description:
@@ -36,11 +43,21 @@ export const metadata: Metadata = {
   },
 }
 
-export default async function ReadyToOrderPage({
+async function ReadyToOrderPage({
   searchParams,
 }: {
   searchParams: { page?: string }
 }) {
   const page = Math.max(parseInt(searchParams.page || "1", 10) || 1, 1)
   return <MarketplaceTemplate page={page} />
+}
+
+/** While the catalogue is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once products exist). */
+export default async function WithStudioInvite(props: Parameters<typeof ReadyToOrderPage>[0]) {
+  return (
+    <>
+      <StudioInvite occasion={undefined} />
+      <ReadyToOrderPage {...props} />
+    </>
+  )
 }

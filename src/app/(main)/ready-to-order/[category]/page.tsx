@@ -1,3 +1,5 @@
+import { emptyListingRobots } from "@lib/data/catalogue-state"
+import StudioInvite from "@modules/common/components/studio-invite"
 import { Metadata } from "next"
 import { notFound } from "next/navigation"
 
@@ -34,7 +36,7 @@ function findCategory(handle: string) {
   return MARKETPLACE_CATEGORIES.find((c) => c.handle === handle.toLowerCase())
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+async function baseMetadata({ params }: Props): Promise<Metadata> {
   const category = findCategory(params.category)
   if (!category) return { title: "Not found" }
 
@@ -49,7 +51,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function CategoryPage({ params, searchParams }: Props) {
+async function CategoryPage({ params, searchParams }: Props) {
   const category = findCategory(params.category)
   if (!category) {
     notFound()
@@ -57,4 +59,20 @@ export default async function CategoryPage({ params, searchParams }: Props) {
 
   const page = Math.max(parseInt(searchParams.page || "1", 10) || 1, 1)
   return <MarketplaceTemplate categoryHandle={category.handle} page={page} />
+}
+
+/** Adds the empty-catalogue noindex (lib/data/catalogue-state.ts) to the page's own metadata. */
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]): Promise<Metadata> {
+  const [base, robots] = await Promise.all([baseMetadata(props), emptyListingRobots()])
+  return robots ? { ...base, robots } : base
+}
+
+/** While the catalogue is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once products exist). */
+export default async function WithStudioInvite(props: Parameters<typeof CategoryPage>[0]) {
+  return (
+    <>
+      <StudioInvite occasion={undefined} />
+      <CategoryPage {...props} />
+    </>
+  )
 }

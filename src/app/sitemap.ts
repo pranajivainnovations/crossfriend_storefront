@@ -115,7 +115,11 @@ const STATIC_PATHS: Array<{
   changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"]
 }> = [
   { path: "/", priority: 1.0, changeFrequency: "daily" },
-  { path: "/ai-cake-studio", priority: 0.9, changeFrequency: "weekly" },
+  // The two free tools lead the site until the catalogue is live: the Studio brings people in,
+  // the Occasion Calendar brings them back. Its public explanation is what gets indexed; saved
+  // dates are only ever rendered for the signed-in owner.
+  { path: "/ai-cake-studio", priority: 1.0, changeFrequency: "weekly" },
+  { path: "/assistant", priority: 0.9, changeFrequency: "monthly" },
   { path: "/store", priority: 0.9, changeFrequency: "daily" },
   { path: "/ready-to-order", priority: 0.8, changeFrequency: "daily" },
   { path: "/bakers", priority: 0.8, changeFrequency: "weekly" },

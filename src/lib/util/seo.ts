@@ -33,6 +33,13 @@ export function absoluteUrl(path: string): string {
   return `${BASE_URL}${path.startsWith("/") ? path : `/${path}`}`
 }
 
+/**
+ * The brand card (a copy of app/opengraph-image.png in /public), for pages that set their own
+ * openGraph. Setting openGraph on a page replaces the inherited one wholesale, image included, so
+ * those pages shared with no picture at all until they named one.
+ */
+export const DEFAULT_OG_IMAGE = { url: absoluteUrl("/og-default.png"), width: 1200, height: 630, alt: "CrossFriend" }
+
 export const ORGANIZATION_ID = `${BASE_URL}/#organization`
 export const WEBSITE_ID = `${BASE_URL}/#website`
 

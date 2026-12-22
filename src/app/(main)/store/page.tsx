@@ -1,3 +1,5 @@
+import { emptyListingRobots } from "@lib/data/catalogue-state"
+import StudioInvite from "@modules/common/components/studio-invite"
 import { Metadata } from "next"
 
 import StoreTemplate from "@modules/store/templates"
@@ -43,7 +45,7 @@ type StoreSearchParams = {
  * The label comes from the taxonomy rather than a hardcoded map, so a type added in OPS gets a
  * correct title with no code change — the same rule the rest of the storefront now follows.
  */
-export async function generateMetadata({
+async function baseMetadata({
   searchParams,
 }: {
   searchParams: StoreSearchParams
@@ -118,7 +120,7 @@ export async function generateMetadata({
  *   /ready-to-order — the baker marketplace, sliced by the Ready-to-Order category tree
  * The redirect is removed rather than reversed; neither is a duplicate of the other.
  */
-export default async function StorePage({
+async function StorePage({
   searchParams,
 }: {
   searchParams: StoreSearchParams
@@ -132,5 +134,21 @@ export default async function StorePage({
       typeFilter={type}
       collectionHandle={collection}
     />
+  )
+}
+
+/** Adds the empty-catalogue noindex (lib/data/catalogue-state.ts) to the page's own metadata. */
+export async function generateMetadata(props: Parameters<typeof baseMetadata>[0]): Promise<Metadata> {
+  const [base, robots] = await Promise.all([baseMetadata(props), emptyListingRobots()])
+  return robots ? { ...base, robots } : base
+}
+
+/** While the catalogue is empty, the AI Cake Studio comes before the empty grid (StudioInvite renders nothing once products exist). */
+export default async function WithStudioInvite(props: Parameters<typeof StorePage>[0]) {
+  return (
+    <>
+      <StudioInvite occasion={undefined} />
+      <StorePage {...props} />
+    </>
   )
 }
